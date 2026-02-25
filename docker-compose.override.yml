@@ -1,0 +1,4 @@
+services:
+  hashgenerator.api:
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development

@@ -1,0 +1,51 @@
+services:
+  mariadb:
+    image: mariadb:11
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: hashesdb
+      MYSQL_USER: hashuser
+      MYSQL_PASSWORD: hashpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  hashgenerator.api:
+    image: ${DOCKER_REGISTRY-}hashgeneratorapi
+    build:
+      context: .
+      dockerfile: HashGenerator.Api/Dockerfile
+    depends_on:
+      - mariadb
+      - rabbitmq
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=mariadb;Database=hashesdb;User=hashuser;Password=hashpassword;"
+      RabbitMQ__Host: "rabbitmq"
+      ASPNETCORE_URLS: "http://+:8080"
+    ports:
+      - "5000:8080"
+
+  hashprocessor.worker:
+    image: ${DOCKER_REGISTRY-}hashprocessorworker
+    restart: always
+    build:
+      context: .
+      dockerfile: HashProcessor.Worker/Dockerfile
+    depends_on:
+      - mariadb
+      - rabbitmq
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=mariadb;Port=3306;Database=hashesdb;User=hashuser;Password=hashpassword;"
+      RabbitMQ__Host: "rabbitmq"
+
+volumes:
+  mariadb_data:
