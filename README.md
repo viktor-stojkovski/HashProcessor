@@ -1,6 +1,4 @@
-﻿﻿# Hornetsecurity Technical Assignment
-
-## Overview
+﻿﻿## Overview
 
 This solution implements a distributed hash processing system using:
 
